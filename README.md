@@ -49,6 +49,8 @@ The process runs as a non-root user. A named volume preserves the database;
 See [health checks](docs/health-checks.md), [request limits](docs/request-limits.md)
 and the [operations runbook](docs/operations.md).
 
+See the [release review workflow](docs/review-workflow.md) for the PR map and acceptance criteria.
+
 ## Delivery status
 
 This branch proposes operational capabilities for review. Changes are not merged
