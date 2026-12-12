@@ -2,15 +2,15 @@ using Microsoft.Data.Sqlite;
 using UrlShortener.Api;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton(_ =>
+builder.Services.AddScoped(_ =>
 {
     var connection = new SqliteConnection(
         builder.Configuration.GetConnectionString("Urls") ?? "Data Source=urls.db");
     connection.Open();
     return connection;
 });
-builder.Services.AddSingleton<IUrlRepository, SqliteUrlRepository>();
-builder.Services.AddSingleton<UrlShortenerService>();
+builder.Services.AddScoped<IUrlRepository, SqliteUrlRepository>();
+builder.Services.AddScoped<UrlShortenerService>();
 
 var app = builder.Build();
 

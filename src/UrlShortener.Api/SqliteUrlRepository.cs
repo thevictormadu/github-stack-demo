@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 
 namespace UrlShortener.Api;
 
+// Connections belong to one request. SQLite connection instances are not thread-safe.
 public sealed class SqliteUrlRepository : IUrlRepository
 {
     private readonly SqliteConnection _connection;
@@ -9,7 +10,6 @@ public sealed class SqliteUrlRepository : IUrlRepository
     public SqliteUrlRepository(SqliteConnection connection)
     {
         _connection = connection;
-
         using var command = _connection.CreateCommand();
         command.CommandText = """
             CREATE TABLE IF NOT EXISTS ShortenedUrls (
@@ -34,10 +34,7 @@ public sealed class SqliteUrlRepository : IUrlRepository
         using var command = _connection.CreateCommand();
         command.CommandText = "SELECT Code, OriginalUrl FROM ShortenedUrls WHERE Code = $code;";
         command.Parameters.AddWithValue("$code", code);
-
         using var reader = command.ExecuteReader();
-        return reader.Read()
-            ? new ShortenedUrl(reader.GetString(0), reader.GetString(1))
-            : null;
+        return reader.Read() ? new ShortenedUrl(reader.GetString(0), reader.GetString(1)) : null;
     }
 }

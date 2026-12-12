@@ -12,9 +12,15 @@ public interface IUrlRepository
 
 public sealed class InMemoryUrlRepository : IUrlRepository
 {
-    private readonly Dictionary<string, ShortenedUrl> _urls = [];
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ShortenedUrl> _urls = [];
 
-    public void Add(ShortenedUrl shortenedUrl) => _urls[shortenedUrl.Code] = shortenedUrl;
+    public void Add(ShortenedUrl shortenedUrl) => AddUnique(shortenedUrl);
+
+    private void AddUnique(ShortenedUrl shortenedUrl)
+    {
+        if (!_urls.TryAdd(shortenedUrl.Code, shortenedUrl))
+            throw new InvalidOperationException("A link with this code already exists.");
+    }
 
     public ShortenedUrl? Find(string code) => _urls.GetValueOrDefault(code);
 }
