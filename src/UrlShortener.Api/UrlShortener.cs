@@ -45,7 +45,14 @@ public static class UrlValidation
 {
     public const string ErrorMessage = "Enter an absolute URL using HTTP or HTTPS.";
 
-    public static bool IsValid(string url) =>
+    public const int MaximumLength = 2048;
+
+    public static bool IsValid(string? url) =>
+        !string.IsNullOrWhiteSpace(url) &&
+        url.Length <= MaximumLength &&
+        !url.Any(char.IsControl) &&
         Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
-        (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+        (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) &&
+        !string.IsNullOrWhiteSpace(uri.Host) &&
+        string.IsNullOrEmpty(uri.UserInfo);
 }
