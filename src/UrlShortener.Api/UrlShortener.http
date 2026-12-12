@@ -1,0 +1,26 @@
+@host = http://localhost:5080
+
+### Process liveness
+GET {{host}}/health/live
+
+### Storage readiness
+GET {{host}}/health/ready
+
+### Create a documentation link
+POST {{host}}/urls
+Content-Type: application/json
+
+{
+  "url": "https://learn.microsoft.com/dotnet/core/introduction"
+}
+
+### Reject an unsupported destination scheme
+POST {{host}}/urls
+Content-Type: application/json
+
+{
+  "url": "file:///etc/passwd"
+}
+
+### Resolve a link (replace with the code returned by POST /urls)
+GET {{host}}/replace-with-created-code
