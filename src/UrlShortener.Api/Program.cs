@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Data.Sqlite;
 using UrlShortener.Api;
 
@@ -12,7 +13,11 @@ builder.Services.AddSingleton(_ =>
 builder.Services.AddSingleton<IUrlRepository, SqliteUrlRepository>();
 builder.Services.AddSingleton<UrlShortenerService>();
 
+builder.Services.AddHealthChecks().AddCheck<StorageHealthCheck>("storage", tags: ["ready"]);
+
 var app = builder.Build();
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 
 app.MapGet("/", () => "URL Shortener API");
 
