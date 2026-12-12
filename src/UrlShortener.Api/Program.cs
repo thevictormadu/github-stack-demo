@@ -11,6 +11,7 @@ builder.Services.AddScoped(_ =>
 });
 builder.Services.AddScoped<IUrlRepository, SqliteUrlRepository>();
 builder.Services.AddScoped<UrlShortenerService>();
+builder.Services.AddSingleton(TimeProvider.System);
 
 var app = builder.Build();
 
@@ -20,7 +21,7 @@ app.MapPost("/urls", (CreateShortUrlRequest request, UrlShortenerService shorten
 {
     try
     {
-        var shortenedUrl = shortener.Shorten(request.Url);
+        var shortenedUrl = shortener.Shorten(request.Url, request.ExpiresAt);
         return Results.Created($"/{shortenedUrl.Code}", shortenedUrl);
     }
     catch (ArgumentException exception)
@@ -29,10 +30,14 @@ app.MapPost("/urls", (CreateShortUrlRequest request, UrlShortenerService shorten
     }
 });
 
-app.MapGet("/{code}", (string code, IUrlRepository repository) =>
-    repository.Find(code) is { } shortenedUrl
-        ? Results.Redirect(shortenedUrl.OriginalUrl)
-        : Results.NotFound());
+app.MapGet("/{code}", (string code, IUrlRepository repository, TimeProvider clock) =>
+{
+    var link = repository.Find(code);
+    if (link is null) return Results.NotFound();
+    return link.IsExpired(clock.GetUtcNow())
+        ? Results.StatusCode(StatusCodes.Status410Gone)
+        : Results.Redirect(link.OriginalUrl);
+});
 
 app.Run();
 

@@ -1,8 +1,11 @@
 namespace UrlShortener.Api;
 
-public sealed record CreateShortUrlRequest(string Url);
+public sealed record CreateShortUrlRequest(string Url, DateTimeOffset? ExpiresAt = null);
 
-public sealed record ShortenedUrl(string Code, string OriginalUrl);
+public sealed record ShortenedUrl(string Code, string OriginalUrl, DateTimeOffset? ExpiresAt = null)
+{
+    public bool IsExpired(DateTimeOffset now) => ExpiresAt is { } expiry && expiry <= now;
+}
 
 public interface IUrlRepository
 {
@@ -25,14 +28,17 @@ public sealed class InMemoryUrlRepository : IUrlRepository
     public ShortenedUrl? Find(string code) => _urls.GetValueOrDefault(code);
 }
 
-public sealed class UrlShortenerService(IUrlRepository repository)
+public sealed class UrlShortenerService(IUrlRepository repository, TimeProvider? clock = null)
 {
-    public ShortenedUrl Shorten(string url)
+    public ShortenedUrl Shorten(string url, DateTimeOffset? expiresAt = null)
     {
         if (!UrlValidation.IsValid(url))
         {
             throw new ArgumentException(UrlValidation.ErrorMessage, nameof(url));
         }
+
+        if (expiresAt is { } expiry && expiry <= (clock ?? TimeProvider.System).GetUtcNow())
+            throw new ArgumentException("Expiry must be in the future.", nameof(expiresAt));
 
         string code;
         do
@@ -41,7 +47,7 @@ public sealed class UrlShortenerService(IUrlRepository repository)
         }
         while (repository.Find(code) is not null);
 
-        var shortenedUrl = new ShortenedUrl(code, url);
+        var shortenedUrl = new ShortenedUrl(code, url, expiresAt);
         repository.Add(shortenedUrl);
         return shortenedUrl;
     }
