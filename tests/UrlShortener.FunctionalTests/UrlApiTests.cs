@@ -48,4 +48,15 @@ public sealed class UrlApiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.Redirect, redirectResponse.StatusCode);
         Assert.Equal(originalUrl, redirectResponse.Headers.Location!.ToString());
     }
+
+    [Fact]
+    public async Task UnknownCode_ReturnsMachineReadableProblemDetails()
+    {
+        var response = await _client.GetAsync("/unknown-code");
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var body = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        Assert.Equal("Short link not found", body.GetProperty("title").GetString());
+        Assert.Equal(404, body.GetProperty("status").GetInt32());
+    }
 }
