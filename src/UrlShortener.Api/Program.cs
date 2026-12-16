@@ -12,6 +12,8 @@ builder.Services.AddSingleton(_ =>
 builder.Services.AddSingleton<IUrlRepository, SqliteUrlRepository>();
 builder.Services.AddSingleton<UrlShortenerService>();
 
+builder.Services.AddSingleton<BatchShortener>();
+
 var app = builder.Build();
 
 app.MapGet("/", () => "URL Shortener API");
@@ -33,6 +35,18 @@ app.MapGet("/{code}", (string code, IUrlRepository repository) =>
     repository.Find(code) is { } shortenedUrl
         ? Results.Redirect(shortenedUrl.OriginalUrl)
         : Results.NotFound());
+
+app.MapPost("/urls/batch", (BatchRequest request, BatchShortener batch) =>
+{
+    try
+    {
+        return Results.Ok(batch.Create(request.Urls));
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+});
 
 app.Run();
 

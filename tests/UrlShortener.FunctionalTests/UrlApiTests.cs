@@ -48,4 +48,17 @@ public sealed class UrlApiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.Redirect, redirectResponse.StatusCode);
         Assert.Equal(originalUrl, redirectResponse.Headers.Location!.ToString());
     }
+
+    [Fact]
+    public async Task Batch_ReportsAnErrorForInvalidRows()
+    {
+        var urls = new[] { "https://example.org", "/relative" };
+        var response = await _client.PostAsJsonAsync("/urls/batch", new { urls });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var items = await response.Content.ReadFromJsonAsync<BatchItem[]>();
+        Assert.NotNull(items);
+        Assert.NotNull(items[0].Link);
+        Assert.NotNull(items[1].Error);
+    }
 }
