@@ -15,7 +15,11 @@ builder.Services.AddSingleton<UrlShortenerService>();
 
 builder.Services.AddHealthChecks().AddCheck<StorageHealthCheck>("storage", tags: ["ready"]);
 
+builder.Services.AddCreationRateLimit(builder.Configuration);
+
 var app = builder.Build();
+app.UseRouting();
+app.UseRateLimiter();
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 
@@ -32,7 +36,7 @@ app.MapPost("/urls", (CreateShortUrlRequest request, UrlShortenerService shorten
     {
         return Results.BadRequest(new { error = exception.Message });
     }
-});
+}).RequireRateLimiting(CreationRateLimit.Policy);
 
 app.MapGet("/{code}", (string code, IUrlRepository repository) =>
     repository.Find(code) is { } shortenedUrl
