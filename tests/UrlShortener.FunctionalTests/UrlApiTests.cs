@@ -83,4 +83,13 @@ public sealed class UrlApiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(host, preview.GetProperty("host").GetString());
         Assert.Equal(expected, preview.GetProperty("displayHost").GetString());
     }
+
+    [Fact]
+    public async Task Preview_UnknownCode_IsNotCached()
+    {
+        var response = await _client.GetAsync("/urls/missing-link/preview");
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore == true,
+            "A missing preview must send Cache-Control: no-store.");
+    }
 }

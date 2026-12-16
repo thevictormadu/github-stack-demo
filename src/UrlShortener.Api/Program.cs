@@ -34,12 +34,13 @@ app.MapGet("/{code}", (string code, IUrlRepository repository) =>
         ? Results.Redirect(shortenedUrl.OriginalUrl)
         : Results.NotFound());
 
-app.MapGet("/urls/{code}/preview", (string code, IUrlRepository repository) =>
+app.MapGet("/urls/{code}/preview", (string code, HttpResponse response, IUrlRepository repository) =>
 {
     var link = repository.Find(code);
     if (link is null)
         return Results.NotFound();
 
+    response.Headers.CacheControl = "private, max-age=60";
     var destination = new Uri(link.OriginalUrl);
     return Results.Ok(new
     {
