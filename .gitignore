@@ -482,3 +482,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Runtime state belongs on a persistent volume, not in source control.
+*.db
+*.db-shm
+*.db-wal

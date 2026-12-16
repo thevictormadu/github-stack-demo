@@ -1,0 +1,8 @@
+.git
+.idea
+assets
+**/bin
+**/obj
+**/*.db
+**/*.db-*
+**/TestResults
