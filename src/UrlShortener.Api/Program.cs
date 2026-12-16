@@ -34,6 +34,21 @@ app.MapGet("/{code}", (string code, IUrlRepository repository) =>
         ? Results.Redirect(shortenedUrl.OriginalUrl)
         : Results.NotFound());
 
+app.MapGet("/urls/{code}/preview", (string code, IUrlRepository repository) =>
+{
+    var link = repository.Find(code);
+    if (link is null)
+        return Results.NotFound();
+
+    var destination = new Uri(link.OriginalUrl);
+    return Results.Ok(new
+    {
+        link.Code,
+        host = destination.Host,
+        destination = destination.GetLeftPart(UriPartial.Path)
+    });
+});
+
 app.Run();
 
 public partial class Program;
