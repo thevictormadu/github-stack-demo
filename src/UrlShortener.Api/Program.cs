@@ -32,7 +32,7 @@ app.MapPost("/urls", (CreateShortUrlRequest request, UrlShortenerService shorten
 app.MapGet("/{code}", (string code, IUrlRepository repository) =>
     repository.Find(code) is { } shortenedUrl
         ? Results.Redirect(shortenedUrl.OriginalUrl)
-        : Results.NotFound());
+        : Results.Problem(statusCode: 404, title: "Short link not found"));
 
 app.Run();
 
