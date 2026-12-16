@@ -45,6 +45,7 @@ app.MapGet("/urls/{code}/preview", (string code, IUrlRepository repository) =>
     {
         link.Code,
         host = destination.Host,
+        displayHost = destination.Host.Replace("www.", ""),
         destination = destination.GetLeftPart(UriPartial.Path)
     });
 });

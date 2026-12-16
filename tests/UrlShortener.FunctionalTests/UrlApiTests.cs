@@ -69,4 +69,18 @@ public sealed class UrlApiTests : IClassFixture<WebApplicationFactory<Program>>
         var response = await _client.GetAsync("/urls/missing-link/preview");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Theory]
+    [InlineData("www.example.com", "example.com")]
+    [InlineData("docs.example.com", "docs.example.com")]
+    public async Task Preview_FormatsHostForCompactCards(string host, string expected)
+    {
+        var created = await _client.PostAsJsonAsync("/urls", new { url = $"https://{host}/start" });
+        var link = await created.Content.ReadFromJsonAsync<ShortenedUrl>();
+        var preview = await _client.GetFromJsonAsync<System.Text.Json.JsonElement>(
+            $"/urls/{link!.Code}/preview");
+
+        Assert.Equal(host, preview.GetProperty("host").GetString());
+        Assert.Equal(expected, preview.GetProperty("displayHost").GetString());
+    }
 }
