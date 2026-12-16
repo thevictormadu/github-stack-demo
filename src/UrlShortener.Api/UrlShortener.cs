@@ -43,9 +43,11 @@ public sealed class UrlShortenerService(IUrlRepository repository)
 
 public static class UrlValidation
 {
+    public const int MaxLength = 2048;
     public const string ErrorMessage = "Enter an absolute URL using HTTP or HTTPS.";
 
     public static bool IsValid(string url) =>
+        url is not null && url.Length < MaxLength &&
         Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
         (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 }
